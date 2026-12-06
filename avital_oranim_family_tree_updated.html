@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07101d">
+<title>עץ משפחה — אביטל אורנים</title>
+<style>
+:root{--bg:#f5f7fb;--card:#fff;--text:#172033;--muted:#748096;--line:#cbd4e1;--accent:#1976d2;--accentSoft:#eaf3ff;--shadow:0 5px 18px rgba(25,45,75,.10)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,"Noto Sans Hebrew",sans-serif;min-height:100vh}
+header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);border-bottom:1px solid #e3e8ef;padding:12px 14px}
+.header-inner{max-width:600px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{font-size:18px;margin:0}.sub{font-size:11px;color:var(--muted);margin-top:4px}
+button{font:inherit}
+#reset{border:1px solid #d5deea;background:#fff;color:#3d4a5f;border-radius:10px;padding:8px 10px}
+main{max-width:600px;margin:auto;padding:12px 10px 45px}
+.help{text-align:center;color:#718096;font-size:12px;line-height:1.55;margin:3px 5px 13px}
+.current-title{text-align:center;font-size:12px;color:var(--muted);margin-bottom:7px}
+.person{width:min(220px,68vw);margin:0 auto;background:var(--card);border:1.5px solid var(--accent);border-radius:16px;padding:11px 10px;box-shadow:0 7px 22px rgba(25,118,210,.13);text-align:center}
+.badge{display:inline-block;font-size:10px;color:#1265b5;background:var(--accentSoft);border-radius:999px;padding:4px 8px;margin-bottom:5px}
+.name{font-weight:800;font-size:16px}.small{font-size:10px;color:var(--muted);margin-top:4px}
+.actions{display:flex;gap:6px;margin-top:8px}.actions button{flex:1;border:1px solid #d7e0eb;background:#f8fafc;color:#435166;border-radius:9px;padding:6px 4px;font-size:10px}
+.actions button.primary{background:#eaf3ff;border-color:#bcd9fa;color:#1265b5}
+.connector{width:2px;height:18px;background:var(--line);margin:auto}
+.section{margin-top:7px}.section-title{text-align:center;font-size:11px;color:#7a8799;margin-bottom:6px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;max-width:390px;margin:auto}
+.card{background:var(--card);border:1px solid #dce3ec;border-radius:13px;padding:9px 7px;text-align:center;box-shadow:var(--shadow);min-width:0}
+.card .name{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .small{font-size:9px}
+.card .open{display:block;width:100%;margin-top:7px;border:0;background:#1976d2;color:#fff;border-radius:9px;padding:8px 3px;font-size:11px;font-weight:800;min-height:34px;cursor:pointer}.card .open:active{transform:scale(.98)}
+.card-actions{display:grid;grid-template-columns:1.35fr 1fr;gap:5px;margin-top:7px}.card .details{border:1px solid #d7e0eb;background:#fff;color:#1976d2;border-radius:9px;font-size:10px;padding:7px 2px;min-height:34px;cursor:pointer}
+.empty{text-align:center;color:#9aa5b5;font-size:11px}
+#modal{display:none;position:fixed;inset:0;z-index:50;background:rgba(20,30,45,.45);padding:14px;align-items:flex-end;justify-content:center}
+#modal.show{display:flex}
+.modal-box{width:min(600px,100%);max-height:84vh;overflow:auto;background:#fff;border-radius:20px 20px 0 0;box-shadow:0 -10px 45px rgba(0,0,0,.2);padding:17px}
+.modal-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.close{border:0;background:#eef2f7;color:#445268;border-radius:9px;padding:7px 10px}
+.modal-title{font-size:20px;font-weight:800}.modal-rel{color:#1976d2;font-size:12px;margin-top:4px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:14px}
+.field{background:#f6f8fb;border-radius:11px;padding:9px}.label{font-size:9px;color:#7c899c}.value{margin-top:4px;font-size:12px;word-break:break-word}
+.tip{background:#f0f6ff;border-radius:11px;padding:9px;font-size:10px;color:#5f7189;margin-top:12px;text-align:center}
+.contact-link{color:#1265b5;text-decoration:none;overflow-wrap:anywhere}
+@media(max-width:390px){.grid{grid-template-columns:1fr}.cards{gap:6px}.card{padding:8px 5px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="header-inner">
+  <div><h1>עץ המשפחה של אביטל אורנים</h1><div class="sub">לחצו על אדם כדי להרחיב את המשפחה שלו • פרטים מלאים זמינים בכל כרטיס</div></div>
+  <button id="reset">איפוס</button>
+ </div>
+</header>
+<main>
+ <div class="help">זהו עץ משפחה מותאם לטלפון. האדם שבמרכז הוא האדם שנבחר. לחצו על אדם אחר כדי להעביר אליו את המבט, או על „פתח משפחה” כדי לראות את ההורים, האחים והילדים שלו.</div>
+ <div id="tree"></div>
+</main>
+<div id="modal">
+ <div class="modal-box">
+  <div class="modal-top">
+   <div><div id="modalName" class="modal-title"></div><div id="modalRel" class="modal-rel"></div></div>
+   <button class="close" onclick="closeModal()">✕</button>
+  </div>
+  <div id="modalGrid" class="grid"></div>
+ </div>
+</div>
+<script>
+/* המידע הוחלף בנתוני משפחת אורנים ושושני בלבד.
+   פרטים שלא נמסרו או שלא אומתו אינם מוצגים. */
+const people = {
+ avital:{name:"אביטל אורנים",gender:"נקבה",age:"18",status:"—",phone:"0509181804",email:"Oranim.Avital@gmail.com",instagram:["https://www.instagram.com/avital863?knvt=bms5eHFhNzF6NzFs","https://www.instagram.com/avital._.12?gwpx=dWloNnRwdGkwN2dl"],residence:"מתגוררת עם הוריה, מירב וגיל",parents:["gil","mirav"],children:[],siblings:["lidor","ofek"]},
+ gil:{name:"גיל אורנים",gender:"זכר",birth:"06/03/1970",status:"נשוי/בן זוגה של מירב",children:["avital","lidor","ofek"],parents:["abraham","orna"],siblings:["nava","vered"]},
+ mirav:{name:"מירב אורנים (שם קודם: שושני)",gender:"נקבה",birth:"14/02/1973",status:"בת זוגו של גיל",children:["avital","lidor","ofek"],siblings:["inbal","adam","zion"]},
+ lidor:{name:"לידור אורנים",gender:"זכר",birth:"11/03/1996",parents:["gil","mirav"],siblings:["avital","ofek"],children:[]},
+ ofek:{name:"אופק אורנים",gender:"נקבה",birth:"06/05/2000",parents:["gil","mirav"],siblings:["avital","lidor"],children:[]},
+ abraham:{name:"אברהם אורנים",gender:"זכר",birth:"1936 (שנה בלבד)",children:["gil"],parents:[]},
+ orna:{name:"אורנה אורנים",gender:"נקבה",birth:"01/01/1944",children:["gil"],parents:[]},
+ nava:{name:"נאוה אוחנה",gender:"נקבה",birth:"05/06/1966",parents:["abraham","orna"],siblings:["gil","vered"],children:[]},
+ vered:{name:"ורד אורנים כלף",gender:"נקבה",birth:"24/12/1975",parents:["abraham","orna"],siblings:["gil","nava"],children:[]},
+ inbal:{name:"ענבל יהודה (שם קודם: שושני)",gender:"נקבה",birth:"21/08/1975",siblings:["mirav","adam","zion"],children:[]},
+ adam:{name:"אדם שושני",gender:"זכר",birth:"19/08/1982",siblings:["mirav","inbal","zion"],children:[]},
+ zion:{name:"ציון שושני",gender:"זכר",birth:"15/10/1980",siblings:["mirav","inbal","adam"],children:[]}
+};
+
+const ROOT_ID = "avital";
+let focus = ROOT_ID;
+
+function relation(id){
+ if(id===ROOT_ID) return "האדם המרכזי";
+ const p=people[id], r=people[ROOT_ID];
+ if(!p) return "קרוב משפחה";
+ if((r.parents||[]).includes(id)) return p.gender==="נקבה"?"אמא":"אבא";
+ if((r.siblings||[]).includes(id)) return p.gender==="נקבה"?"אחות":"אח";
+ if((r.children||[]).includes(id)) return p.gender==="נקבה"?"בת":"בן";
+ if(id==="abraham"||id==="orna") return "סבא/סבתא מצד האב";
+ if(id==="nava"||id==="vered") return "דודה מצד האב";
+ if(id==="inbal"||id==="adam"||id==="zion") return p.gender==="נקבה"?"דודה מצד האם":"דוד מצד האם";
+ if(id==="lidor"||id==="ofek") return p.gender==="נקבה"?"אחות":"אח";
+ return p.gender==="נקבה"?"קרובת משפחה":"קרוב משפחה";
+}
+function makeButton(text,className,handler){
+ const b=document.createElement("button");b.type="button";b.className=className;b.textContent=text;b.addEventListener("click",handler);return b;
+}
+function makeCard(id){
+ const p=people[id];if(!p)return document.createDocumentFragment();
+ const el=document.createElement("div");el.className="card";
+ const badge=document.createElement("div");badge.className="badge";badge.textContent=relation(id);
+ const name=document.createElement("div");name.className="name";name.textContent=p.name;
+ const small=document.createElement("div");small.className="small";small.textContent=p.age?("גיל: "+p.age):(p.birth||"");
+ const actions=document.createElement("div");actions.className="card-actions";
+ actions.append(makeButton("👨‍👩‍👧‍👦 פתח משפחה","open",()=>selectPerson(id)),makeButton("פרטים מלאים","details",()=>showDetails(id)));
+ el.append(badge,name,small,actions);return el;
+}
+function makeSection(title,ids){
+ const valid=(ids||[]).filter(id=>people[id]);if(!valid.length)return null;
+ const section=document.createElement("section");section.className="section";
+ const titleEl=document.createElement("div");titleEl.className="section-title";titleEl.textContent=title;
+ const cards=document.createElement("div");cards.className="cards";valid.forEach(id=>cards.appendChild(makeCard(id)));
+ section.append(titleEl,cards);return section;
+}
+function selectPerson(id){if(!people[id])return;focus=id;render();window.scrollTo({top:0,behavior:"smooth"});}
+function backToAvital(){focus=ROOT_ID;render();window.scrollTo({top:0,behavior:"smooth"});}
+function resetTree(){backToAvital();}
+function render(){
+ const root=document.getElementById("tree");if(!root)return;root.replaceChildren();
+ const p=people[focus]||people[ROOT_ID];
+ const currentTitle=document.createElement("div");currentTitle.className="current-title";currentTitle.textContent="המשפחה שמוצגת עכשיו";
+ const person=document.createElement("div");person.className="person";
+ const badge=document.createElement("div");badge.className="badge";badge.textContent=relation(focus);
+ const name=document.createElement("div");name.className="name";name.textContent=p.name;
+ const small=document.createElement("div");small.className="small";small.textContent=p.age?("בת "+p.age):(p.birth||"");
+ const actions=document.createElement("div");actions.className="actions";
+ actions.append(makeButton("👨‍👩‍👧‍👦 פתח משפחה","family-main",()=>selectPerson(focus)),makeButton("פרטים מלאים","primary",()=>showDetails(focus)),makeButton("חזרה לאביטל","",backToAvital));
+ person.append(badge,name,small,actions);root.append(currentTitle,person);
+ const sections=[makeSection("הורים",p.parents),makeSection("אחים ואחיות",p.siblings),makeSection("ילדים",p.children)].filter(Boolean);
+ if(sections.length){const connector=document.createElement("div");connector.className="connector";root.appendChild(connector);sections.forEach(s=>root.appendChild(s));}
+ else{const empty=document.createElement("div");empty.className="empty";empty.textContent="אין קשרי משפחה נוספים שמוזנים עבור האדם הזה.";root.appendChild(empty);}
+ const tip=document.createElement("div");tip.className="tip";tip.textContent="לחצו על „פתח משפחה” בכרטיס של כל אדם כדי להעביר את מרכז העץ אליו. „פרטים מלאים” פותח את כל הנתונים הזמינים.";root.appendChild(tip);
+}
+function showDetails(id){
+ const p=people[id];if(!p)return;
+ document.getElementById("modalName").textContent=p.name;document.getElementById("modalRel").textContent=relation(id);
+ const labels={gender:"מגדר",birth:"תאריך לידה",age:"גיל",status:"מצב אישי",phone:"טלפון",email:"דוא״ל",residence:"מגורים"};
+ const grid=document.getElementById("modalGrid");grid.replaceChildren();
+ for(const [key,label] of Object.entries(labels)){
+  if(p[key]===undefined)continue;
+  const field=document.createElement("div");field.className="field";
+  const lab=document.createElement("div");lab.className="label";lab.textContent=label;
+  const val=document.createElement("div");val.className="value";
+  if(key==="phone"){const a=document.createElement("a");a.className="contact-link";a.href="tel:"+p[key];a.textContent=p[key];val.append(a);}
+  else if(key==="email"){const a=document.createElement("a");a.className="contact-link";a.href="mailto:"+p[key];a.textContent=p[key];val.append(a);}
+  else val.textContent=p[key]||"—";
+  field.append(lab,val);grid.appendChild(field);
+ }
+ if(p.instagram){
+  const field=document.createElement("div");field.className="field";
+  const lab=document.createElement("div");lab.className="label";lab.textContent="Instagram";
+  const val=document.createElement("div");val.className="value";
+  p.instagram.forEach((url,index)=>{
+   const a=document.createElement("a");a.className="contact-link";a.href=url;a.target="_blank";a.rel="noopener noreferrer";
+   a.textContent=index===0?"פתיחת הפרופיל @avital863":"פתיחת הפרופיל @avital._.12";
+   a.style.display="block";a.style.marginTop=index?"6px":"0";val.append(a);
+  });
+  field.append(lab,val);grid.appendChild(field);
+ }
+ const addListField=(label,ids)=>{if(!ids?.length)return;const names=ids.filter(x=>people[x]).map(x=>people[x].name);if(!names.length)return;const field=document.createElement("div");field.className="field";const lab=document.createElement("div");lab.className="label";lab.textContent=label;const val=document.createElement("div");val.className="value";val.textContent=names.join(" • ");field.append(lab,val);grid.appendChild(field);};
+ addListField("הורים",p.parents);addListField("ילדים",p.children);addListField("אחים/אחיות",p.siblings);
+ document.getElementById("modal").classList.add("show");document.body.style.overflow="hidden";
+}
+function closeModal(){document.getElementById("modal").classList.remove("show");document.body.style.overflow="";}
+document.getElementById("reset").addEventListener("click",resetTree);
+document.getElementById("modal").addEventListener("click",e=>{if(e.target.id==="modal")closeModal();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal();});
+render();
+</script>
+</body>
+</html>
